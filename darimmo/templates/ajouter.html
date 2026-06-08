@@ -1,0 +1,61 @@
+{% extends 'base.html' %}{% block title %}{{ titre_page }} — DarImmo{% endblock %}
+{% block content %}
+<div class="container" style="padding:40px 20px 80px">
+  <a href="{% url 'index' %}" class="back-link">← Retour</a>
+  <div class="form-page">
+    <div class="form-header"><h1>{{ titre_page }}</h1></div>
+    <form method="post" enctype="multipart/form-data" class="annonce-form">
+      {% csrf_token %}
+      <div class="form-section"><h3>📋 Informations générales</h3>
+        <div class="form-row-2">
+          <div class="form-group"><label>Titre *</label>{{ form.titre }}{% if form.titre.errors %}<span class="field-error">{{ form.titre.errors.0 }}</span>{% endif %}</div>
+          <div class="form-group"><label>Type *</label>{{ form.type_bien }}</div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Prix (MAD) *</label>{{ form.prix }}</div>
+          <div class="form-group"><label>Ville *</label>{{ form.ville }}</div>
+        </div>
+        <div class="form-group"><label>Quartier</label>{{ form.quartier }}</div>
+      </div>
+      <div class="form-section"><h3>🏠 Caractéristiques</h3>
+        <div class="form-row-3">
+          <div class="form-group"><label>Superficie (m²)</label>{{ form.superficie }}</div>
+          <div class="form-group"><label>Chambres</label>{{ form.chambres }}</div>
+          <div class="form-group"><label>Salles de bain</label>{{ form.salles_bain }}</div>
+        </div>
+        <div class="form-group"><label>Description</label>{{ form.description }}</div>
+      </div>
+      <div class="form-section"><h3>📸 Photo</h3>
+        <div class="form-group">
+          {% if annonce and annonce.photo %}<div style="margin-bottom:12px"><img src="{{ annonce.photo.url }}" style="height:120px;border-radius:8px;object-fit:cover"></div>{% endif %}
+          <div class="upload-zone" id="uploadZone" onclick="document.getElementById('id_photo').click()">
+            <div class="upload-icon">📁</div>
+            <div class="upload-title">Cliquez pour choisir une photo</div>
+            <div class="upload-sub">ou glissez-déposez votre image ici</div>
+            <div class="upload-formats">JPG, PNG, WEBP</div>
+            <div style="display:none">{{ form.photo }}</div>
+          </div>
+          <div class="photo-preview-box" id="previewBox" style="display:none"><img id="photoPreview" src="" alt="Aperçu"><button type="button" class="remove-photo" onclick="removePhoto()">✕</button></div>
+        </div>
+      </div>
+      <div class="form-section"><h3>📞 Contact</h3>
+        <div class="form-row-2">
+          <div class="form-group"><label>Vendeur *</label>{{ form.vendeur }}</div>
+          <div class="form-group"><label>Téléphone *</label>{{ form.telephone }}</div>
+        </div>
+        <div class="form-group checkbox-group">{{ form.disponible }}<label>Bien disponible à la vente</label></div>
+      </div>
+      <div class="form-actions">
+        <a href="{% url 'index' %}" class="btn-cancel">Annuler</a>
+        <button type="submit" class="btn-primary">{% if annonce %}✓ Enregistrer{% else %}✓ Publier{% endif %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+const input=document.getElementById('id_photo'),previewBox=document.getElementById('previewBox'),previewImg=document.getElementById('photoPreview'),uploadZone=document.getElementById('uploadZone');
+if(input){input.addEventListener('change',function(){const f=this.files[0];if(f){const r=new FileReader();r.onload=function(e){previewImg.src=e.target.result;previewBox.style.display='block';uploadZone.querySelector('.upload-title').textContent='✅ '+f.name;uploadZone.style.borderColor='var(--terra)';uploadZone.style.background='#FFF5F0';};r.readAsDataURL(f);}});}
+if(uploadZone){uploadZone.addEventListener('dragover',function(e){e.preventDefault();this.style.borderColor='var(--terra)';});uploadZone.addEventListener('drop',function(e){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&input){const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event('change'));}});}
+function removePhoto(){if(input)input.value='';previewBox.style.display='none';previewImg.src='';uploadZone.querySelector('.upload-title').textContent='Cliquez pour choisir une photo';uploadZone.style.borderColor='var(--border)';uploadZone.style.background='var(--sand)';}
+</script>
+{% endblock %}

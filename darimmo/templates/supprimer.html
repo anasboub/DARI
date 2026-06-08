@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block title %}Supprimer — DarImmo{% endblock %}
+{% block content %}
+<div class="container" style="padding:60px 20px;max-width:500px">
+  <div class="confirm-card">
+    <div style="font-size:48px;text-align:center;margin-bottom:16px">⚠️</div>
+    <h2>Supprimer l'annonce ?</h2>
+    <p><strong>« {{ annonce.titre }} »</strong></p>
+    <p style="color:#A32D2D;font-size:13px">Cette action est irréversible.</p>
+    <form method="post" style="display:flex;gap:12px;margin-top:24px">{% csrf_token %}
+      <a href="{% url 'detail' annonce.pk %}" class="btn-cancel" style="flex:1;text-align:center">Annuler</a>
+      <button type="submit" class="btn-delete-confirm" style="flex:1">🗑 Supprimer</button>
+    </form>
+  </div>
+</div>{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Connexion — DarImmo{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">Dar<span>Immo</span></div>
+    <h2>Connexion</h2>
+    <p class="auth-sub">Connectez-vous à votre espace</p>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.errors %}
+        <div class="alert alert-error">❌ Identifiant ou mot de passe incorrect.</div>
+      {% endif %}
+      <div class="form-group">
+        <label>Identifiant</label>
+        <input type="text" name="username" autofocus placeholder="Votre identifiant">
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <div class="password-wrap">
+          <input type="password" name="password" id="loginPwd" placeholder="Votre mot de passe">
+          <button type="button" class="eye-btn" onclick="togglePwd('loginPwd',this)">👁</button>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary btn-full">🔐 Se connecter</button>
+    </form>
+    <div class="auth-separator"><span>Pas encore de compte ?</span></div>
+    <a href="{% url 'inscription' %}" class="btn-inscription">✏️ Créer un compte</a>
+  </div>
+</div>
+<script>
+function togglePwd(id,btn){const f=document.getElementById(id);if(f.type==='password'){f.type='text';btn.textContent='🙈';}else{f.type='password';btn.textContent='👁';}}
+</script>
+{% endblock %}

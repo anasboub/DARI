@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ annonce.titre }} — DarImmo{% endblock %}
+{% block content %}
+<div class="container" style="padding:40px 20px 80px">
+  <a href="{% url 'index' %}" class="back-link">← Retour</a>
+  <div class="detail-layout">
+    <div class="detail-main">
+      <div class="detail-img-box">
+        {% if annonce.photo %}<img src="{{ annonce.photo.url }}" alt="{{ annonce.titre }}" class="detail-img">{% else %}<div class="no-photo-lg">🏠</div>{% endif %}
+        <span class="badge">{{ annonce.get_type_bien_display }}</span>
+      </div>
+      <div class="detail-card">
+        <div class="detail-price">{{ annonce.prix_formate }}</div>
+        <h1 class="detail-title">{{ annonce.titre }}</h1>
+        <p class="detail-loc">📍 {{ annonce.ville }}{% if annonce.quartier %}, {{ annonce.quartier }}{% endif %}</p>
+        <div class="features-grid">
+          {% if annonce.superficie %}<div class="feature-box"><span class="fval">{{ annonce.superficie }} m²</span><span class="flbl">Superficie</span></div>{% endif %}
+          {% if annonce.chambres %}<div class="feature-box"><span class="fval">{{ annonce.chambres }}</span><span class="flbl">Chambres</span></div>{% endif %}
+          {% if annonce.salles_bain %}<div class="feature-box"><span class="fval">{{ annonce.salles_bain }}</span><span class="flbl">Salles de bain</span></div>{% endif %}
+        </div>
+        {% if annonce.description %}<div class="detail-desc"><h3>Description</h3><p>{{ annonce.description }}</p></div>{% endif %}
+      </div>
+    </div>
+    <div class="detail-aside">
+      <div class="contact-card">
+        <h3>Contacter le vendeur</h3>
+        <div class="seller-info">
+          <div class="seller-avatar">{{ annonce.vendeur|first|upper }}</div>
+          <div><div class="seller-name">{{ annonce.vendeur }}</div><div class="seller-phone">📞 {{ annonce.telephone }}</div></div>
+        </div>
+        <a href="tel:{{ annonce.telephone }}" class="btn-primary btn-full">📞 Appeler</a>
+      </div>
+      {% if user.is_authenticated %}
+      <div class="admin-actions">
+        <h3>Actions admin</h3>
+        <a href="{% url 'modifier' annonce.pk %}" class="btn-edit btn-full">✏️ Modifier</a>
+        <a href="{% url 'supprimer' annonce.pk %}" class="btn-delete btn-full">🗑 Supprimer</a>
+      </div>
+      {% endif %}
+      <div class="info-card">
+        <p><strong>Publié le :</strong> {{ annonce.date_ajout|date:"d/m/Y" }}</p>
+        <p><strong>Statut :</strong> {% if annonce.disponible %}<span class="chip-dispo">Disponible</span>{% else %}<span class="chip-vendu">Vendu</span>{% endif %}</p>
+      </div>
+    </div>
+  </div>
+  {% if similaires %}
+  <div class="similaires"><h2>Annonces similaires</h2>
+    <div class="grid grid-sm">{% for a in similaires %}
+      <a href="{% url 'detail' a.pk %}" class="card">
+        <div class="card-img">{% if a.photo %}<img src="{{ a.photo.url }}" alt="">{% else %}<div class="no-photo">🏠</div>{% endif %}<span class="badge">{{ a.get_type_bien_display }}</span></div>
+        <div class="card-body"><div class="card-price">{{ a.prix_formate }}</div><div class="card-title">{{ a.titre }}</div><div class="card-loc">📍 {{ a.ville }}</div></div>
+      </a>{% endfor %}
+    </div>
+  </div>{% endif %}
+</div>{% endblock %}

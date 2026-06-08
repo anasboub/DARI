@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Créer un compte — DarImmo{% endblock %}
+{% block content %}
+<div class="auth-page" style="padding:40px 20px">
+  <div class="auth-card" style="max-width:560px">
+    <div class="auth-logo">Dar<span>Immo</span></div>
+    <h2>Créer un compte</h2>
+    <p class="auth-sub">Remplissez vos informations pour vous inscrire</p>
+
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>
+      {% endif %}
+
+      <!-- BLOC 1 : INFORMATIONS PERSONNELLES -->
+      <div class="insc-section">
+        <div class="insc-section-title">👤 Informations personnelles</div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Prénom *</label>
+            {{ form.prenom }}
+            {% if form.prenom.errors %}<span class="field-error">{{ form.prenom.errors.0 }}</span>{% endif %}
+          </div>
+          <div class="form-group">
+            <label>Nom *</label>
+            {{ form.nom }}
+            {% if form.nom.errors %}<span class="field-error">{{ form.nom.errors.0 }}</span>{% endif %}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Adresse e-mail *</label>
+          {{ form.email }}
+          {% if form.email.errors %}<span class="field-error">{{ form.email.errors.0 }}</span>{% endif %}
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Téléphone</label>
+            {{ form.telephone }}
+          </div>
+          <div class="form-group">
+            <label>Ville</label>
+            {{ form.ville }}
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOC 2 : IDENTIFIANTS DE CONNEXION -->
+      <div class="insc-section">
+        <div class="insc-section-title">🔑 Identifiants de connexion</div>
+
+        <div class="form-group">
+          <label>Identifiant *</label>
+          {{ form.identifiant }}
+          {% if form.identifiant.errors %}<span class="field-error">{{ form.identifiant.errors.0 }}</span>{% endif %}
+          <small class="hint">Ce sera votre nom d'utilisateur pour vous connecter</small>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Mot de passe *</label>
+            <div class="password-wrap">
+              {{ form.password1 }}
+              <button type="button" class="eye-btn" onclick="togglePwd('id_password1',this)">👁</button>
+            </div>
+            {% if form.password1.errors %}<span class="field-error">{{ form.password1.errors.0 }}</span>{% endif %}
+          </div>
+          <div class="form-group">
+            <label>Confirmer *</label>
+            <div class="password-wrap">
+              {{ form.password2 }}
+              <button type="button" class="eye-btn" onclick="togglePwd('id_password2',this)">👁</button>
+            </div>
+            {% if form.password2.errors %}<span class="field-error">{{ form.password2.errors.0 }}</span>{% endif %}
+          </div>
+        </div>
+
+        <!-- Force mot de passe -->
+        <div class="pwd-strength" id="pwdStrength" style="display:none">
+          <span class="pwd-label">Force :</span>
+          <div class="pwd-bar"><div class="pwd-fill" id="pwdFill"></div></div>
+          <span class="pwd-text" id="pwdText"></span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary btn-full" style="margin-top:8px">✓ Créer mon compte</button>
+    </form>
+
+    <div class="auth-separator"><span>Déjà un compte ?</span></div>
+    <a href="{% url 'login' %}" class="btn-inscription" style="background:var(--sand);color:var(--charcoal);border:1px solid var(--border)">
+      🔐 Se connecter
+    </a>
+  </div>
+</div>
+
+<script>
+function togglePwd(id,btn){const f=document.getElementById(id);if(f.type==='password'){f.type='text';btn.textContent='🙈';}else{f.type='password';btn.textContent='👁';}}
+const pwd1=document.getElementById('id_password1');
+if(pwd1){pwd1.addEventListener('input',function(){
+  const v=this.value,box=document.getElementById('pwdStrength'),fill=document.getElementById('pwdFill'),txt=document.getElementById('pwdText');
+  if(!v){box.style.display='none';return;}box.style.display='flex';
+  let s=0;if(v.length>=8)s++;if(v.length>=12)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
+  const lvls=[{p:'20%',c:'#E24B4A',l:'Très faible'},{p:'40%',c:'#FF8C42',l:'Faible'},{p:'60%',c:'#F5C518',l:'Moyen'},{p:'80%',c:'#4CAF50',l:'Fort'},{p:'100%',c:'#0F6E56',l:'Très fort'}];
+  const lvl=lvls[Math.min(s-1,4)]||lvls[0];fill.style.width=lvl.p;fill.style.background=lvl.c;txt.textContent=lvl.l;txt.style.color=lvl.c;
+});}
+</script>
+{% endblock %}

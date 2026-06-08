@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}DarImmo — Immobilier au Maroc{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <span class="hero-tag">🏡 Immobilier au Maroc</span>
+    <h1>Trouvez la maison<br>de vos <em>rêves</em></h1>
+    <p>Des biens soigneusement sélectionnés partout au Maroc.</p>
+    <form class="search-bar" method="get">
+      <input type="text" name="q" value="{{ q }}" placeholder="Titre, ville, quartier...">
+      <select name="type">
+        <option value="">Tous les types</option>
+        <option value="villa" {% if type_bien == "villa" %}selected{% endif %}>Villa</option>
+        <option value="appartement" {% if type_bien == "appartement" %}selected{% endif %}>Appartement</option>
+        <option value="riad" {% if type_bien == "riad" %}selected{% endif %}>Riad</option>
+        <option value="maison" {% if type_bien == "maison" %}selected{% endif %}>Maison</option>
+        <option value="terrain" {% if type_bien == "terrain" %}selected{% endif %}>Terrain</option>
+        <option value="bureau" {% if type_bien == "bureau" %}selected{% endif %}>Bureau</option>
+      </select>
+      <select name="ville">
+        <option value="">Toutes les villes</option>
+        {% for v in villes %}
+        <option value="{{ v }}" {% if ville == v %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">🔍 Rechercher</button>
+    </form>
+  </div>
+</section>
+
+<div class="stats-bar">
+  <div class="stat"><span class="stat-num">{{ total }}</span><span class="stat-lbl">Annonces</span></div>
+  <div class="stat"><span class="stat-num">{{ villes|length }}</span><span class="stat-lbl">Villes</span></div>
+  <div class="stat"><span class="stat-num">100%</span><span class="stat-lbl">Fiable</span></div>
+</div>
+
+<section class="listings-section">
+  <div class="container">
+
+    {% if user.is_authenticated %}
+    <div class="admin-bar">
+      <div class="admin-bar-left">
+        <span>🔐</span>
+        <span>Connecté : {{ user.get_full_name|default:user.username }}</span>
+      </div>
+      <div class="admin-bar-right">
+        <a href="{% url 'tableau_bord' %}" class="btn-dash">📊 Tableau de bord</a>
+        <a href="{% url 'ajouter' %}" class="btn-ajouter"><span>＋</span> Ajouter une annonce</a>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="section-header">
+      <h2>{% if q or type_bien or ville %}Résultats{% else %}Nos annonces{% endif %}</h2>
+      <span class="count">{{ annonces|length }} bien{{ annonces|length|pluralize }} trouvé{{ annonces|length|pluralize }}</span>
+    </div>
+
+    {% if annonces %}
+    <div class="grid">
+      {% for a in annonces %}
+      <a href="{% url 'detail' a.pk %}" class="card">
+        <div class="card-img">
+          {% if a.photo %}
+            <img src="{{ a.photo.url }}" alt="{{ a.titre }}">
+          {% else %}
+            <div class="no-photo">🏠</div>
+          {% endif %}
+          <span class="badge">{{ a.get_type_bien_display }}</span>
+          {% if user.is_authenticated %}
+          <div class="card-admin-btns" onclick="event.stopPropagation()">
+            <a href="{% url 'modifier' a.pk %}" class="card-admin-btn edit">✏️</a>
+            <a href="{% url 'supprimer' a.pk %}" class="card-admin-btn del">🗑</a>
+          </div>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <div class="card-price">{{ a.prix_formate }}</div>
+          <div class="card-title">{{ a.titre }}</div>
+          <div class="card-loc">📍 {{ a.ville }}{% if a.quartier %}, {{ a.quartier }}{% endif %}</div>
+          <div class="card-features">
+            {% if a.superficie %}<span class="feat">📐 {{ a.superficie }} m²</span>{% endif %}
+            {% if a.chambres %}<span class="feat">🛏 {{ a.chambres }} ch.</span>{% endif %}
+            {% if a.salles_bain %}<span class="feat">🚿 {{ a.salles_bain }} sdb.</span>{% endif %}
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty">
+      <div class="empty-icon">🏘️</div>
+      <h3>Aucune annonce trouvée</h3>
+      <p>{% if q or type_bien or ville %}Essayez d'autres critères.{% else %}Aucune annonce disponible.{% endif %}</p>
+      {% if q or type_bien or ville %}
+        <a href="{% url 'index' %}" class="btn-primary">Voir tout</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% if user.is_authenticated %}
+<a href="{% url 'ajouter' %}" class="fab" title="Ajouter">＋</a>
+{% endif %}
+
+{% endblock %}

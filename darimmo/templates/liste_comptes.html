@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% block title %}Comptes — DarImmo{% endblock %}
+{% block content %}
+<div class="container" style="padding:40px 20px 80px">
+  <a href="{% url 'tableau_bord' %}" class="back-link">← Tableau de bord</a>
+  <div class="dash-header">
+    <div><h1>👥 Comptes</h1><p style="color:var(--warm);font-size:14px">{{ users|length }} compte{{ users|length|pluralize }}</p></div>
+    <a href="{% url 'inscription' %}" class="btn-ajouter"><span>＋</span> Créer un compte</a>
+  </div>
+  <div class="comptes-grid">{% for u in users %}
+    <div class="compte-card">
+      <div class="compte-card-top">
+        <div class="user-avatar-lg">{{ u.first_name|first|upper|default:u.username|first|upper }}</div>
+        <span class="chip-dispo">✓ Actif</span>
+      </div>
+      <div class="compte-info">
+        <div class="compte-nom">{{ u.first_name }} {{ u.last_name }}</div>
+        <div class="compte-username">@{{ u.username }}</div>
+      </div>
+      <div class="compte-details">
+        {% if u.email %}<div class="compte-detail-row"><span>✉️</span><span>{{ u.email }}</span></div>{% endif %}
+        {% if u.profil.telephone %}<div class="compte-detail-row"><span>📞</span><span>{{ u.profil.telephone }}</span></div>{% endif %}
+        {% if u.profil.ville %}<div class="compte-detail-row"><span>📍</span><span>{{ u.profil.ville }}</span></div>{% endif %}
+        <div class="compte-detail-row"><span>📅</span><span>{{ u.date_joined|date:"d/m/Y" }}</span></div>
+      </div>
+      <div class="compte-actions">
+        {% if u != request.user %}<a href="{% url 'supprimer_compte' u.pk %}" class="btn-delete btn-full" style="text-align:center">🗑 Supprimer</a>
+        {% else %}<div style="text-align:center;padding:10px;font-size:13px;color:var(--warm)">← Votre compte</div>{% endif %}
+      </div>
+    </div>{% empty %}
+    <div class="empty" style="grid-column:1/-1"><div class="empty-icon">👥</div><h3>Aucun compte</h3><a href="{% url 'inscription' %}" class="btn-primary">＋ Créer</a></div>
+  {% endfor %}</div>
+</div>{% endblock %}

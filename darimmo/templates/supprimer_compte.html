@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block title %}Supprimer compte — DarImmo{% endblock %}
+{% block content %}
+<div class="container" style="padding:60px 20px;max-width:500px">
+  <div class="confirm-card">
+    <div style="font-size:48px;text-align:center;margin-bottom:16px">⚠️</div>
+    <h2>Supprimer le compte ?</h2>
+    <p><strong>{{ user_obj.first_name }} {{ user_obj.last_name }} (@{{ user_obj.username }})</strong></p>
+    <p style="color:#A32D2D;font-size:13px">Cette action est irréversible.</p>
+    <form method="post" style="display:flex;gap:12px;margin-top:24px">{% csrf_token %}
+      <a href="{% url 'liste_comptes' %}" class="btn-cancel" style="flex:1;text-align:center">Annuler</a>
+      <button type="submit" class="btn-delete-confirm" style="flex:1">🗑 Supprimer</button>
+    </form>
+  </div>
+</div>{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% block title %}Tableau de bord — DarImmo{% endblock %}
+{% block content %}
+<div class="container" style="padding:40px 20px 80px">
+  <div class="dash-header">
+    <h1>Tableau de bord</h1>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a href="{% url 'liste_comptes' %}" class="btn-dash" style="background:var(--sand);color:var(--charcoal);border:1px solid var(--border);padding:11px 20px;border-radius:8px;font-size:14px">👥 Comptes</a>
+      <a href="{% url 'ajouter' %}" class="btn-primary">＋ Nouvelle annonce</a>
+    </div>
+  </div>
+  <div class="dash-stats">
+    <div class="dash-stat"><span class="stat-num">{{ total }}</span><span class="stat-lbl">Total</span></div>
+    <div class="dash-stat"><span class="stat-num" style="color:#0F6E56">{{ dispo }}</span><span class="stat-lbl">Disponibles</span></div>
+    <div class="dash-stat"><span class="stat-num" style="color:#C15A2E">{{ vendues }}</span><span class="stat-lbl">Vendues</span></div>
+  </div>
+  <div class="table-card">
+    <table class="annonces-table">
+      <thead><tr><th>Titre</th><th>Type</th><th>Ville</th><th>Prix</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody>{% for a in annonces %}
+        <tr>
+          <td><a href="{% url 'detail' a.pk %}">{{ a.titre|truncatechars:40 }}</a></td>
+          <td><span class="chip">{{ a.get_type_bien_display }}</span></td>
+          <td>{{ a.ville }}</td><td>{{ a.prix_formate }}</td>
+          <td>{% if a.disponible %}<span class="chip-dispo">Disponible</span>{% else %}<span class="chip-vendu">Vendu</span>{% endif %}</td>
+          <td class="actions-td"><a href="{% url 'modifier' a.pk %}" class="action-btn">✏️</a><a href="{% url 'supprimer' a.pk %}" class="action-btn danger">🗑</a></td>
+        </tr>{% empty %}
+        <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--warm)">Aucune annonce.</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+</div>{% endblock %}
